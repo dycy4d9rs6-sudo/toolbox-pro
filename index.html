@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="免费在线工具箱 - JSON格式化、图片压缩、二维码生成、密码生成、Base64编解码等实用工具">
+<meta name="keywords" content="在线工具,JSON格式化,图片压缩,二维码生成,密码生成器,Base64,开发者工具">
+<title>ToolBox Pro - 免费在线工具箱</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+      <span>ToolBox Pro</span>
+    </div>
+    <div class="nav-links">
+      <a href="#tools" class="nav-link">工具</a>
+      <a href="#pricing" class="nav-link nav-premium">⭐ Pro版</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero区域 -->
+<header class="hero">
+  <div class="hero-content">
+    <h1>免费在线开发工具</h1>
+    <p class="hero-subtitle">15+ 实用工具，全部在浏览器本地运行，<span class="highlight">无需上传数据到服务器</span></p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" id="stat-tools">15</span><span class="stat-label">工具数</span></div>
+      <div class="stat"><span class="stat-num">🔒</span><span class="stat-label">隐私安全</span></div>
+      <div class="stat"><span class="stat-num">⚡</span><span class="stat-label">即开即用</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- 工具网格 -->
+<section class="tools-section" id="tools">
+  <div class="section-header">
+    <h2>全部工具</h2>
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="tool-search" placeholder="搜索工具..." autocomplete="off">
+    </div>
+  </div>
+  <div class="tools-grid" id="tools-grid">
+    <!-- JS动态填充 -->
+  </div>
+</section>
+
+<!-- 工具详情面板 -->
+<div class="tool-panel-overlay" id="tool-overlay">
+  <div class="tool-panel" id="tool-panel">
+    <div class="tool-panel-header">
+      <h3 id="tool-panel-title"></h3>
+      <button class="btn-close" onclick="closeTool()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="tool-panel-body" id="tool-panel-body">
+      <!-- 动态填充 -->
+    </div>
+  </div>
+</div>
+
+<!-- 定价区 -->
+<section class="pricing-section" id="pricing">
+  <div class="section-header">
+    <h2>升级到 Pro 版</h2>
+    <p class="section-desc">解锁全部高级功能，支持开发者持续维护</p>
+  </div>
+  <div class="pricing-cards">
+    <div class="pricing-card free">
+      <div class="pricing-badge">免费</div>
+      <h3>Free</h3>
+      <div class="price">¥0<span> /永久</span></div>
+      <ul>
+        <li>✅ 10个基础工具</li>
+        <li>✅ 本地处理，隐私安全</li>
+        <li>✅ 无广告</li>
+        <li>❌ 批量处理</li>
+        <li>❌ 高级工具</li>
+        <li>❌ 优先支持</li>
+      </ul>
+    </div>
+    <div class="pricing-card pro">
+      <div class="pricing-badge pro-badge">推荐</div>
+      <h3>Pro</h3>
+      <div class="price">¥29<span> /永久</span></div>
+      <ul>
+        <li>✅ 所有基础工具</li>
+        <li>✅ 5个Pro专属工具</li>
+        <li>✅ 批量处理功能</li>
+        <li>✅ 自定义设置</li>
+        <li>✅ 优先支持</li>
+        <li>✅ 永久更新</li>
+      </ul>
+      <button class="btn-buy" onclick="handleBuyPro()">立即购买</button>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+  <div class="footer-content">
+    <p>© 2026 ToolBox Pro. 所有工具均在浏览器本地运行，数据不会上传到任何服务器。</p>
+  </div>
+</footer>
+
+<script src="js/tools.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
