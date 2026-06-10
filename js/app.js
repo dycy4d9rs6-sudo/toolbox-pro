@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderToolGrid();
   setupSearch();
   setupOverlayClose();
+  setupPaymentOverlayClose();
   setupKeyboardNav();
+  loadSavedQRs();
 });
 
 // ==================== 渲染工具网格 ====================
@@ -104,18 +106,119 @@ setInterval(() => {
   }
 }, 1000);
 
-// ==================== Pro 购买 ====================
-function handleBuyPro() {
-  // 这里后续接入支付（Stripe / PayPal / 爱发电）
-  showToast('支付功能即将上线！敬请期待。', 'success');
-  // 可以用以下方式：
-  // window.open('https://你的收款链接', '_blank');
+// ==================== 支付系统 ====================
+let paymentMode = 'pro'; // 'pro' or 'donate'
+
+function openPayment() {
+  paymentMode = 'pro';
+  document.getElementById('payment-title').textContent = '💳 赞助 Pro 版 - ¥29';
+  document.getElementById('wechat-amount').textContent = '¥29.00';
+  document.getElementById('alipay-amount').textContent = '¥29.00';
+  document.getElementById('payment-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function openDonate() {
+  paymentMode = 'donate';
+  document.getElementById('payment-title').textContent = '☕ 随缘打赏 - 任意金额';
+  document.getElementById('wechat-amount').textContent = '¥任意';
+  document.getElementById('alipay-amount').textContent = '¥任意';
+  document.getElementById('payment-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayment() {
+  document.getElementById('payment-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+  // 折叠所有支付详情
+  document.querySelectorAll('.payment-detail').forEach(el => el.style.display = 'none');
+}
+
+function togglePaymentMethod(method) {
+  const el = document.getElementById('pay-' + method);
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  // 关闭所有
+  document.querySelectorAll('.payment-detail').forEach(d => d.style.display = 'none');
+  // 切换当前
+  el.style.display = isOpen ? 'none' : 'block';
+}
+
+function uploadQR(method, input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const placeholder = document.getElementById(method + '-qr-placeholder');
+    const img = document.getElementById(method + '-qr-img');
+    if (placeholder) placeholder.style.display = 'none';
+    if (img) {
+      img.src = e.target.result;
+      img.style.display = 'block';
+    }
+    // 显示"我已支付"按钮
+    const paidBtn = document.getElementById(method + '-paid-btn');
+    if (paidBtn) paidBtn.style.display = 'block';
+
+    // 保存到 localStorage
+    localStorage.setItem('qr_' + method, e.target.result);
+    showToast('收款码已保存！', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function markPaid(method) {
+  const email = 'dycy4d9rs6@proton.me';
+  const subject = paymentMode === 'pro' ? 'ToolBox Pro 赞助' : 'ToolBox 打赏';
+  const body = `支付方式: ${method}%0D%0A金额: ${paymentMode === 'pro' ? '¥29' : '任意'}%0D%0A时间: ${new Date().toLocaleString()}%0D%0A%0D%0A请在此粘贴支付截图...`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${body}`);
+  showToast('请发送支付截图到邮箱确认', 'success');
+  setTimeout(closePayment, 2000);
+}
+
+// 页面加载时恢复保存的收款码
+function loadSavedQRs() {
+  ['wechat', 'alipay'].forEach(method => {
+    const saved = localStorage.getItem('qr_' + method);
+    if (saved) {
+      const placeholder = document.getElementById(method + '-qr-placeholder');
+      const img = document.getElementById(method + '-qr-img');
+      if (placeholder) placeholder.style.display = 'none';
+      if (img) {
+        img.src = saved;
+        img.style.display = 'block';
+      }
+      const paidBtn = document.getElementById(method + '-paid-btn');
+      if (paidBtn) paidBtn.style.display = 'block';
+    }
+  });
+}
+
+// 合并到初始化
+const origDOMContentLoaded = document.addEventListener('DOMContentLoaded', () => {
+  // 会被下面的覆盖，所以改为在 setupOverlayClose 后面调用
+});
+
+// 支付弹窗点击遮罩关闭
+function setupPaymentOverlayClose() {
+  const overlay = document.getElementById('payment-overlay');
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closePayment();
+    });
+  }
 }
 
 // ==================== 暴露全局函数 ====================
 window.openTool = openTool;
 window.closeTool = closeTool;
-window.handleBuyPro = handleBuyPro;
+window.openPayment = openPayment;
+window.openDonate = openDonate;
+window.closePayment = closePayment;
+window.togglePaymentMethod = togglePaymentMethod;
+window.uploadQR = uploadQR;
+window.markPaid = markPaid;
 
 // JSON
 window.formatJson = formatJson;

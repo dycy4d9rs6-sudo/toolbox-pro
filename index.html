@@ -24,7 +24,7 @@
     </div>
     <div class="nav-links">
       <a href="#tools" class="nav-link">工具</a>
-      <a href="#pricing" class="nav-link nav-premium">⭐ Pro版</a>
+      <a href="#pricing" class="nav-link nav-premium">💰 赞助</a>
     </div>
   </div>
 </nav>
@@ -51,9 +51,7 @@
       <input type="text" id="tool-search" placeholder="搜索工具..." autocomplete="off">
     </div>
   </div>
-  <div class="tools-grid" id="tools-grid">
-    <!-- JS动态填充 -->
-  </div>
+  <div class="tools-grid" id="tools-grid"></div>
 </section>
 
 <!-- 工具详情面板 -->
@@ -65,17 +63,15 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div class="tool-panel-body" id="tool-panel-body">
-      <!-- 动态填充 -->
-    </div>
+    <div class="tool-panel-body" id="tool-panel-body"></div>
   </div>
 </div>
 
-<!-- 定价区 -->
+<!-- 定价/赞助区 -->
 <section class="pricing-section" id="pricing">
   <div class="section-header">
-    <h2>升级到 Pro 版</h2>
-    <p class="section-desc">解锁全部高级功能，支持开发者持续维护</p>
+    <h2>💰 支持开发者</h2>
+    <p class="section-desc">赞助解锁 Pro 功能，支持持续开发维护</p>
   </div>
   <div class="pricing-cards">
     <div class="pricing-card free">
@@ -83,27 +79,137 @@
       <h3>Free</h3>
       <div class="price">¥0<span> /永久</span></div>
       <ul>
-        <li>✅ 10个基础工具</li>
+        <li>✅ 全部 15 个工具</li>
         <li>✅ 本地处理，隐私安全</li>
         <li>✅ 无广告</li>
         <li>❌ 批量处理</li>
-        <li>❌ 高级工具</li>
+        <li>❌ Pro 专属功能</li>
         <li>❌ 优先支持</li>
       </ul>
+      <button class="btn-buy btn-outline" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">免费使用</button>
     </div>
     <div class="pricing-card pro">
       <div class="pricing-badge pro-badge">推荐</div>
-      <h3>Pro</h3>
+      <h3>Pro 赞助</h3>
       <div class="price">¥29<span> /永久</span></div>
       <ul>
-        <li>✅ 所有基础工具</li>
-        <li>✅ 5个Pro专属工具</li>
-        <li>✅ 批量处理功能</li>
+        <li>✅ 全部 15 个工具</li>
+        <li>✅ Pro 专属功能</li>
+        <li>✅ 批量处理</li>
         <li>✅ 自定义设置</li>
         <li>✅ 优先支持</li>
         <li>✅ 永久更新</li>
       </ul>
-      <button class="btn-buy" onclick="handleBuyPro()">立即购买</button>
+      <button class="btn-buy" onclick="openPayment()">🚀 立即赞助</button>
+    </div>
+    <div class="pricing-card sponsor">
+      <div class="pricing-badge">❤️</div>
+      <h3>随缘打赏</h3>
+      <div class="price">¥任意<span></span></div>
+      <ul>
+        <li>✅ 支持开发者</li>
+        <li>✅ 获得感谢邮件</li>
+        <li>✅ 加入感谢名单</li>
+        <li>✅ 影响开发优先级</li>
+      </ul>
+      <button class="btn-buy btn-coffee" onclick="openDonate()">☕ 请喝咖啡</button>
+    </div>
+  </div>
+</section>
+
+<!-- 付款弹窗 -->
+<div class="tool-panel-overlay" id="payment-overlay">
+  <div class="payment-modal">
+    <div class="tool-panel-header">
+      <h3 id="payment-title">💳 请选择支付方式</h3>
+      <button class="btn-close" onclick="closePayment()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="payment-body" id="payment-body">
+      <!-- 微信 -->
+      <div class="payment-option">
+        <div class="payment-option-header" onclick="togglePaymentMethod('wechat')">
+          <span class="pay-icon">💚</span>
+          <div><strong>微信支付</strong><div class="pay-sub">扫码支付</div></div>
+          <span class="pay-arrow">展开 ▼</span>
+        </div>
+        <div class="payment-detail" id="pay-wechat" style="display:none">
+          <div class="qr-upload-area" id="wechat-qr-placeholder">
+            <div onclick="document.getElementById('wechat-qr-file').click()">
+              <div style="font-size:40px;margin-bottom:8px">📷</div>
+              <div>点击上传你的微信收款码</div>
+              <div style="font-size:11px;color:#888;margin-top:4px">微信 → 我 → 服务 → 收付款 → 二维码收款 → 保存图片</div>
+            </div>
+            <img id="wechat-qr-img" style="display:none;max-width:200px;border-radius:8px;margin:0 auto" alt="微信收款码">
+            <input type="file" id="wechat-qr-file" accept="image/*" style="display:none" onchange="uploadQR('wechat', this)">
+          </div>
+          <div class="pay-amount">金额：<strong id="wechat-amount">¥29.00</strong></div>
+          <div id="wechat-paid-btn" style="display:none;text-align:center;margin-top:8px">
+            <button class="btn btn-success" onclick="markPaid('wechat')">✅ 我已支付</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 支付宝 -->
+      <div class="payment-option">
+        <div class="payment-option-header" onclick="togglePaymentMethod('alipay')">
+          <span class="pay-icon">💙</span>
+          <div><strong>支付宝</strong><div class="pay-sub">扫码支付</div></div>
+          <span class="pay-arrow">展开 ▼</span>
+        </div>
+        <div class="payment-detail" id="pay-alipay" style="display:none">
+          <div class="qr-upload-area" id="alipay-qr-placeholder">
+            <div onclick="document.getElementById('alipay-qr-file').click()">
+              <div style="font-size:40px;margin-bottom:8px">📷</div>
+              <div>点击上传你的支付宝收款码</div>
+              <div style="font-size:11px;color:#888;margin-top:4px">支付宝 → 我的 → 收钱 → 保存图片</div>
+            </div>
+            <img id="alipay-qr-img" style="display:none;max-width:200px;border-radius:8px;margin:0 auto" alt="支付宝收款码">
+            <input type="file" id="alipay-qr-file" accept="image/*" style="display:none" onchange="uploadQR('alipay', this)">
+          </div>
+          <div class="pay-amount">金额：<strong id="alipay-amount">¥29.00</strong></div>
+          <div id="alipay-paid-btn" style="display:none;text-align:center;margin-top:8px">
+            <button class="btn btn-success" onclick="markPaid('alipay')">✅ 我已支付</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buy Me a Coffee -->
+      <div class="payment-option">
+        <a href="https://www.buymeacoffee.com/dycy4d9rs6" target="_blank" class="payment-option-header paypal-link">
+          <span class="pay-icon">☕</span>
+          <div><strong>Buy Me a Coffee</strong><div class="pay-sub">国际信用卡 / 一键打赏</div></div>
+          <span class="pay-arrow-link">前往 →</span>
+        </a>
+      </div>
+    </div>
+    <div style="padding:12px 24px;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--text-muted)">
+      支付后截图发到邮箱，24小时内开通 Pro 权限
+    </div>
+  </div>
+</div>
+
+<!-- 联系区 -->
+<section class="contact-section" id="contact">
+  <div class="section-header"><h2>📬 联系与支持</h2></div>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="contact-icon">📧</span>
+      <h3>邮件</h3>
+      <p>发送到 GitHub Profile 邮箱</p>
+    </div>
+    <div class="contact-card">
+      <span class="contact-icon">💬</span>
+      <h3>反馈建议</h3>
+      <p>在 GitHub 提 Issue</p>
+      <a href="https://github.com/dycy4d9rs6-sudo/toolbox-pro/issues" target="_blank" class="btn btn-secondary btn-sm">提建议</a>
+    </div>
+    <div class="contact-card">
+      <span class="contact-icon">⭐</span>
+      <h3>支持项目</h3>
+      <p>给个 Star 让更多人看到</p>
+      <a href="https://github.com/dycy4d9rs6-sudo/toolbox-pro" target="_blank" class="btn btn-secondary btn-sm">Star ⭐</a>
     </div>
   </div>
 </section>
@@ -111,7 +217,11 @@
 <!-- 页脚 -->
 <footer class="footer">
   <div class="footer-content">
-    <p>© 2026 ToolBox Pro. 所有工具均在浏览器本地运行，数据不会上传到任何服务器。</p>
+    <p>&copy; 2026 ToolBox Pro. 所有工具均在浏览器本地运行，数据不会上传到任何服务器。</p>
+    <p style="margin-top:8px">
+      <a href="#" onclick="openPayment()" style="color:var(--accent)">💳 赞助支持</a> &nbsp;·&nbsp;
+      <a href="https://github.com/dycy4d9rs6-sudo/toolbox-pro" target="_blank" style="color:var(--text-secondary)">GitHub</a>
+    </p>
   </div>
 </footer>
 
